@@ -1,0 +1,17 @@
+services:
+  rsplayer:
+    image: ljufa/rsplayer:latest
+    container_name: rsplayer
+    restart: unless-stopped
+    ports:
+      # Bind to loopback only. Caddy is the authenticated LAN entry point.
+      - "127.0.0.1:8000:80"
+    devices:
+      - "/dev/snd:/dev/snd"
+    volumes:
+      # Control service writes uploads here; RSPlayer only needs read access.
+      - "/srv/kidspeakers/music:/music:ro"
+      - "rsplayer_data:/opt/rsplayer"
+
+volumes:
+  rsplayer_data:
