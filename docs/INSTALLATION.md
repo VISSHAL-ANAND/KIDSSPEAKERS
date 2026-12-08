@@ -9,31 +9,28 @@ This is the first deployment guide for Raspberry Pi OS 64-bit (arm64). The repos
 3. Follow [HARDWARE.md](HARDWARE.md). Raspberry Pi 5 has no built-in analogue jack. A USB audio DAC/adapter with 3.5 mm output is the simplest option.
 4. Confirm the DAC appears with `aplay -l`.
 
-## 2. Install RSPlayer
+## 2. Install Docker and RSPlayer
 
-Use the official upstream ARM64 Debian repository instructions:
+RSPlayer's upstream project publishes an ARM64-compatible Docker image and documents its audio-device passthrough. This project uses that image without copying or modifying its source.
 
-- https://github.com/ljufa/rsplayer
-- https://github.com/ljufa/rsplayer/blob/main/docs/installation.md
-
-The documented repository setup is:
+Install Docker Engine and the Compose plugin using the packages available for your Raspberry Pi OS release. On supported Debian-based images:
 
 ```bash
-sudo curl -fsSL -o /usr/share/keyrings/rsplayer.gpg https://ljufa.github.io/rsplayer-pkg/rsplayer.gpg
-echo "deb [signed-by=/usr/share/keyrings/rsplayer.gpg] https://ljufa.github.io/rsplayer-pkg/deb stable main" | sudo tee /etc/apt/sources.list.d/rsplayer.list
 sudo apt update
-sudo apt install rsplayer caddy ffmpeg python3-venv
+sudo apt install -y docker.io docker-compose-v2 ffmpeg caddy python3-venv git
+sudo systemctl enable --now docker
+docker compose version
 ```
 
-Confirm the package installed the server binary and service:
+If `docker-compose-v2` is unavailable in your OS repositories, follow Docker's official Debian installation instructions for the Compose plugin.
 
-```bash
-command -v rsplayer
-systemctl cat rsplayer.service
-```
+The repository's `docker-compose.yml`:
+- maps the RSPlayer web port to 127.0.0.1:8000 only;
+- passes /dev/snd into the container;
+- mounts /srv/kidspeakers/music read-only for RSPlayer;
+- persists RSPlayer data in a Docker volume.
 
-If your package version does not provide `rsplayer.service`, stop here and inspect the upstream install method before creating a custom unit. Do not expose port 8000.
-
+## 3. Install this repository's control service
 ## 3. Install this repository's control service
 
 Clone the repository to the path expected by the included systemd unit:
@@ -49,36 +46,24 @@ sudo install -m 0644 /opt/kidspeakers/systemd/kidspeakers-control.service /etc/s
 
 If the `kidspeakers` account already exists, skip the `useradd` command.
 
-## 4. Lock RSPlayer to loopback
+## 4. Configure the RSPlayer container
 
-RSPlayer's web UI has no login. Its headless server must not be reachable directly from the LAN.
-
-Create a systemd override:
+The Compose file already binds RSPlayer to loopback, so it cannot be reached directly from other Wi-Fi devices. Install and enable the included systemd unit:
 
 ```bash
-sudo systemctl edit rsplayer.service
-```
-
-Add:
-
-```ini
-[Service]
-Environment=BIND_ADDR=127.0.0.1
-Environment=PORT=8000
-```
-
-Then apply it:
-
-```bash
+sudo install -m 0644 /opt/kidspeakers/systemd/rsplayer-compose.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl restart rsplayer.service
+sudo systemctl enable --now rsplayer-compose.service
+sudo docker compose -f /opt/kidspeakers/docker-compose.yml ps
 ```
 
-Check that RSPlayer is listening only on 127.0.0.1:8000:
+Check that the host port is loopback-only:
 
 ```bash
 sudo ss -lntp | grep 8000
 ```
+
+The expected binding is 127.0.0.1:8000, not 0.0.0.0:8000.
 
 ## 5. Configure the authenticated web entry point
 
@@ -115,7 +100,7 @@ Validate and start the services:
 ```bash
 sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl daemon-reload
-sudo systemctl enable --now rsplayer.service kidspeakers-control.service caddy
+sudo systemctl enable --now docker rsplayer-compose.service kidspeakers-control.service caddy
 sudo systemctl reload caddy
 ```
 
@@ -123,11 +108,11 @@ Only Caddy on TCP 80 should be reachable from other devices. Ports 8000 and 8090
 
 ## 6. Configure RSPlayer
 
-1. Open `http://127.0.0.1:8000` locally (or temporarily use an SSH tunnel) to complete initial setup.
+1. Open `http://<PI_IP>/` and log in through Caddy to complete initial setup.
 2. In Settings → Music Library, add `/srv/kidspeakers/music` as a local music directory.
 3. In Settings → Playback, select the USB DAC's ALSA output device.
 4. Verify that RSPlayer can play a local audio file through the speakers.
-5. Ensure the RSPlayer service account can read the music directory and access the audio device (usually via the `audio` group).
+5. Confirm the container can read `/music` and access `/dev/snd`.
 
 ## 7. Verify the web player and upload
 
