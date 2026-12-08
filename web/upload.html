@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101411">
+  <title>KIDSSPEAKERS · Upload</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101411; color: #f3f5f3; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 22px; box-sizing: border-box; }
+    main { width: min(100%, 520px); background: #1b241e; border: 1px solid #344238; border-radius: 22px; padding: 26px; box-sizing: border-box; }
+    a { color: #b7e7a2; } h1 { margin: 0 0 8px; font-size: 27px; }
+    p { color: #bdc9bf; line-height: 1.5; }
+    input { width: 100%; margin: 18px 0; padding: 14px; border: 1px dashed #607365; border-radius: 12px; box-sizing: border-box; background: #121a15; color: #fff; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #b7e7a2; color: #152018; font-weight: 700; font-size: 16px; }
+    button:disabled { opacity: .6; } #status { min-height: 24px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/">← Back to player</a></p>
+    <h1>Upload music</h1>
+    <p>Add MP3, FLAC, WAV, M4A, AAC, OGG or OPUS files to the Raspberry Pi music library.</p>
+    <form id="upload">
+      <input id="file" name="file" type="file" accept=".mp3,.flac,.wav,.m4a,.aac,.ogg,.opus" required>
+      <button id="submit" type="submit">Upload song</button>
+    </form>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    const form = document.querySelector("#upload");
+    const status = document.querySelector("#status");
+    const button = document.querySelector("#submit");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!document.querySelector("#file").files.length) return;
+      button.disabled = true;
+      button.textContent = "Uploading…";
+      status.textContent = "Please keep this page open.";
+      try {
+        const response = await fetch("/api/control/upload", { method: "POST", body: new FormData(form) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Upload failed");
+        status.textContent = "Uploaded " + result.filename + ". " +
+          (result.scan_requested ? "Library scan requested." : "Use Update library in the player.");
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Upload song";
+      }
+    });
+  </script>
+</body>
+</html>
