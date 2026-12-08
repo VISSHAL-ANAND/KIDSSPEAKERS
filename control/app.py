@@ -108,7 +108,11 @@ async def takeover() -> JSONResponse:
             raise HTTPException(status_code=409, detail="Speaker is already owned by another Jetson session")
         if not Path(FFMPEG).exists():
             raise HTTPException(status_code=500, detail=f"FFmpeg not found at {FFMPEG}")
+        paused_music = False
         try:
+            await rsplayer_command({"Player": "Pause"})
+            paused_music = True
+            await asyncio.sleep(0.5)
             receiver = await asyncio.create_subprocess_exec(
                 FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "warning",
                 "-i", UDP_INPUT, "-vn", "-ac", "2", "-ar", "48000",
@@ -119,13 +123,22 @@ async def takeover() -> JSONResponse:
             await asyncio.sleep(0.4)
             if receiver.returncode is not None:
                 receiver = None
-                raise HTTPException(status_code=503, detail="Audio receiver could not open the PulseAudio/PipeWire output")
-            await rsplayer_command({"Player": "Pause"})
+                raise HTTPException(status_code=503, detail="FFmpeg could not open the ALSA default output device")
         except HTTPException:
             await stop_receiver()
+            if paused_music:
+                try:
+                    await rsplayer_command({"Player": "Play"})
+                except Exception:
+                    pass
             raise
         except Exception as exc:
             await stop_receiver()
+            if paused_music:
+                try:
+                    await rsplayer_command({"Player": "Play"})
+                except Exception:
+                    pass
             raise HTTPException(status_code=503, detail=f"Could not start speaker takeover: {exc}") from exc
         lease_active = True
         lease_deadline = monotonic() + LEASE_SECONDS
