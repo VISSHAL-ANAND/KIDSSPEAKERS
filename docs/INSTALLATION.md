@@ -100,6 +100,12 @@ Copy the generated hash into `/etc/caddy/Caddyfile`:
         reverse_proxy 127.0.0.1:8090
     }
 
+    handle /upload* {
+        root * /opt/kidspeakers/web
+        try_files {path} /upload.html
+        file_server
+    }
+
     reverse_proxy 127.0.0.1:8000
 }
 ```
@@ -125,9 +131,7 @@ Only Caddy on TCP 80 should be reachable from other devices. Ports 8000 and 8090
 
 ## 7. Verify the web player and upload
 
-From a phone connected to the same hotspot, open `http://<PI_IP>/` and log in with the Caddy credentials.
-
-Upload a small supported audio file using the companion upload API at `/api/control/upload` (multipart field name: `file`). The service saves it to `/srv/kidspeakers/music` and requests an incremental RSPlayer library scan.
+From a phone connected to the same hotspot, open `http://<PI_IP>/` and log in with the Caddy credentials. Use `http://<PI_IP>/upload` to open the mobile-friendly song upload page. It posts the selected file to the companion upload API, which saves it to `/srv/kidspeakers/music` and requests an incremental RSPlayer library scan.
 
 ## 8. Jetson takeover
 
