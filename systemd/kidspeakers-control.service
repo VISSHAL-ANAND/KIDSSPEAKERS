@@ -1,6 +1,6 @@
 [Unit]
 Description=KIDSSPEAKERS network audio control service
-After=network-online.target
+After=network-online.target rsplayer-compose.service
 Wants=network-online.target
 
 [Service]
