@@ -1,0 +1,13 @@
+# Replace HASH_FROM_caddy_hash-password with the generated password hash.
+# This proxy is the ONLY LAN-facing entry point. Do not expose RSPlayer :8000.
+:80 {
+    basic_auth {
+        USER HASH_FROM_caddy_hash-password
+    }
+
+    handle_path /api/control/* {
+        reverse_proxy 127.0.0.1:8090
+    }
+
+    reverse_proxy 127.0.0.1:8000
+}
