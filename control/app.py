@@ -112,7 +112,7 @@ async def takeover() -> JSONResponse:
             receiver = await asyncio.create_subprocess_exec(
                 FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "warning",
                 "-i", UDP_INPUT, "-vn", "-ac", "2", "-ar", "48000",
-                "-f", "pulse", "default",
+                "-f", "alsa", "default",
                 stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.DEVNULL,
             )
