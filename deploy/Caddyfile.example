@@ -9,5 +9,11 @@
         reverse_proxy 127.0.0.1:8090
     }
 
+    handle /upload* {
+        root * /opt/kidspeakers/web
+        try_files {path} /upload.html
+        file_server
+    }
+
     reverse_proxy 127.0.0.1:8000
 }
