@@ -6,7 +6,7 @@ This is the first deployment guide for Raspberry Pi OS 64-bit (arm64). The repos
 
 1. Enable a phone hotspot and connect both the Raspberry Pi and Jetson to it.
 2. Find the Pi address with `hostname -I`; reserve that address in the hotspot/router if possible.
-3. Follow [HARDWARE.md](HARDWARE.md). Raspberry Pi 5 has no built-in analogue jack. A USB audio DAC/adapter with 3.5 mm output is the simplest option.
+3. Follow [HARDWARE.md](HARDWARE.md). Raspberry Pi 4 has no built-in analogue jack. A USB audio DAC/adapter with 3.5 mm output is the simplest option.
 4. Confirm the DAC appears with `aplay -l`.
 
 ## 2. Install Docker and RSPlayer
@@ -145,4 +145,4 @@ Do not port-forward TCP 80 or UDP 5004 to the public internet. Basic Authenticat
 
 ## Current validation status
 
-The GitHub repository has not been installed on the user's Raspberry Pi 5 or NVIDIA Jetson. The service, audio device selection, FFmpeg transport, RSPlayer command integration and upload/rescan path still require physical-device tests.
+The GitHub repository has not been installed on the user's Raspberry Pi 4 or NVIDIA Jetson. The service, audio device selection, FFmpeg transport, RSPlayer command integration and upload/rescan path still require physical-device tests.
