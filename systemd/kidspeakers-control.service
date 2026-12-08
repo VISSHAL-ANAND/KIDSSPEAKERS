@@ -1,0 +1,24 @@
+[Unit]
+Description=KIDSSPEAKERS network audio control service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kidspeakers
+Group=audio
+WorkingDirectory=/opt/kidspeakers/control
+Environment=MUSIC_DIR=/srv/kidspeakers/music
+Environment=RSPLAYER_WS=ws://127.0.0.1:8000/api/ws
+Environment=LEASE_SECONDS=30
+ExecStart=/opt/kidspeakers/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8090
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/kidspeakers/music
+
+[Install]
+WantedBy=multi-user.target
