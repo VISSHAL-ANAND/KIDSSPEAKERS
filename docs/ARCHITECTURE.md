@@ -17,14 +17,14 @@ Use the Pi's hotspot-assigned IP or a DHCP reservation. kidspeakers.local may wo
 ## Takeover state machine
 - MUSIC: RSPlayer is the active source.
 - TAKEOVER_PENDING: authenticated Jetson request arrives; receiver is started and RSPlayer is paused.
-- JETSON: incoming UDP audio is rendered to the PipeWire/PulseAudio default sink. Heartbeats extend a 30-second lease.
+- JETSON: incoming UDP audio is rendered to the ALSA default output device. Heartbeats extend a 30-second lease.
 - RELEASING: receiver is terminated and RSPlayer is asked to resume.
 - TIMEOUT: missing heartbeats expire the lease and trigger the release path.
 
 Only one Jetson lease is active at a time. A second takeover request while a lease is active is rejected.
 
 ## Audio path
-The receiver uses FFmpeg PulseAudio output (-f pulse default). Configure RSPlayer to use the same PipeWire/PulseAudio default output in its Playback settings. Verify that the Raspberry Pi OS image has a working PipeWire PulseAudio-compatible server before relying on takeover. If the chosen OS image uses ALSA only, the audio output backend must be adapted and tested on that device.
+The receiver uses FFmpeg ALSA output (-f alsa default). Configure RSPlayer to use the same ALSA default output device in its Playback settings. Takeover pauses RSPlayer before FFmpeg opens the device, because many ALSA devices cannot be opened by two playback processes simultaneously. This must still be verified with the exact USB DAC and Pi OS image.
 
 The Jetson sender encodes its input as stereo AAC in an MPEG-TS container and sends it to UDP port 5004. This is a local-network transport, not an internet streaming service.
 
