@@ -12,7 +12,8 @@ This repository was empty when work began. The initial implementation and deploy
 
 - **RSPlayer** (upstream, MIT): music library, playlists, queue, radio, podcasts and responsive browser UI.
 - **Caddy**: local HTTP reverse proxy with HTTP Basic Authentication. The default account requested is `USER`; the password is provisioned during installation and should be changed before use.
-- **KIDSSPEAKERS control service**: authenticated-by-proxy upload, speaker lease, playback pause/resume and RTP receiver lifecycle.
+- **KIDSSPEAKERS control service**: upload API, speaker lease, playback pause/resume and RTP receiver lifecycle.
+- **Upload page**: mobile-friendly page at `/upload`, protected by the same Caddy login.
 - **Jetson sender**: requests temporary speaker ownership, streams audio over the local Wi-Fi network, sends heartbeats and releases ownership on exit.
 
 ## Requirements
@@ -24,7 +25,7 @@ This repository was empty when work began. The initial implementation and deploy
 
 ## Setup
 
-Deployment instructions will be provided in `docs/INSTALLATION.md`. The intended browser address is `http://<raspberry-pi-ip>/` while connected to the same trusted hotspot.
+Follow `docs/INSTALLATION.md`. The intended player address is `http://<raspberry-pi-ip>/`; song uploads are at `/upload` while connected to the same trusted hotspot.
 
 ## Security
 
