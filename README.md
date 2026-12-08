@@ -1,8 +1,8 @@
 # KIDSSPEAKERS
 
-A Raspberry Pi 5 network audio appliance: RSPlayer provides the music library and browser player; a small control service adds authenticated uploads and temporary NVIDIA Jetson speaker takeover.
+A Raspberry Pi 4 network audio appliance: RSPlayer provides the music library and browser player; a small control service adds authenticated uploads and temporary NVIDIA Jetson speaker takeover.
 
-> **Hardware note:** Raspberry Pi 5 has no onboard 3.5 mm analogue audio jack. Use a USB audio adapter/DAC with 3.5 mm output, an audio HAT, or HDMI audio extraction. See [hardware setup](docs/HARDWARE.md).
+> **Hardware note:** Raspberry Pi 4 has no onboard 3.5 mm analogue audio jack. Use a USB audio adapter/DAC with 3.5 mm output, an audio HAT, or HDMI audio extraction. See [hardware setup](docs/HARDWARE.md).
 
 ## Project status
 
@@ -18,7 +18,7 @@ This repository was empty when work began. The initial implementation and deploy
 
 ## Requirements
 
-- Raspberry Pi 5 running Raspberry Pi OS 64-bit (Bookworm or newer), connected to the same Wi-Fi/hotspot as the phone and Jetson.
+- Raspberry Pi 4 running Raspberry Pi OS 64-bit (Bookworm or newer), connected to the same Wi-Fi/hotspot as the phone and Jetson.
 - USB audio adapter/DAC with 3.5 mm output (or another supported Pi 5 audio output path).
 - Powered/active speakers, or an amplifier for passive speakers. A line/headphone output cannot directly drive passive speakers.
 - NVIDIA Jetson with FFmpeg and Python 3 for the sender.
